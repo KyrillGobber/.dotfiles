@@ -1,225 +1,97 @@
-_G.codecompanion_adapters = {}
+local venice_parameters = { disable_thinking = true, enable_web_search = "off" }
 
-function _G.toggle_venice_web_search()
-    if not _G.codecompanion_adapters or not _G.codecompanion_adapters.venice then
-        vim.notify("Venice adapter not initialized or stored", vim.log.levels.ERROR)
-        return
+local function between(min, max)
+    return function(n)
+        return n >= min and n <= max, ("Must be between %s and %s"):format(min, max)
     end
-
-    local adapter = _G.codecompanion_adapters.venice
-    local params = adapter.schema.venice_parameters.default
-    params.enable_web_search = (params.enable_web_search == 'on') and 'off' or 'on'
-
-    vim.notify("Venice web search: " .. params.enable_web_search, vim.log.levels.INFO)
 end
-
-vim.api.nvim_create_user_command("ToggleVeniceWebSearch", function()
-    _G.toggle_venice_web_search()
-end, {})
-
-function _G.toggle_venice_reasoning()
-    if not _G.codecompanion_adapters or not _G.codecompanion_adapters.venice then
-        vim.notify("Venice adapter not initialized or stored", vim.log.levels.ERROR)
-        return
-    end
-
-    local adapter = _G.codecompanion_adapters.venice
-    local params = adapter.schema.venice_parameters.default
-    params.disable_thinking = (params.disable_thinking == true) and false or true
-
-    vim.notify("Venice reasoning: " .. params.disable_thinking, vim.log.levels.INFO)
-end
-
-vim.api.nvim_create_user_command("ToggleVeniceReasoning", function()
-    _G.toggle_venice_reasoning()
-end, {})
 
 return {
     "olimorris/codecompanion.nvim",
-    enabled = true,
-    config = true,
     dependencies = {
         "nvim-lua/plenary.nvim",
         "nvim-treesitter/nvim-treesitter",
     },
+    config = function(_, opts)
+        if vim.fn.filereadable(vim.fn.stdpath("config") .. "/.env") == 1 then
+            require("env").load_env()
+        end
+
+        vim.api.nvim_create_user_command("ToggleVeniceWebSearch", function()
+            venice_parameters.enable_web_search = venice_parameters.enable_web_search == "on" and "off" or "on"
+            vim.notify("Venice web search: " .. venice_parameters.enable_web_search)
+        end, {})
+
+        vim.api.nvim_create_user_command("ToggleVeniceReasoning", function()
+            venice_parameters.disable_thinking = not venice_parameters.disable_thinking
+            vim.notify("Venice reasoning: " .. (venice_parameters.disable_thinking and "off" or "on"))
+        end, {})
+
+        require("codecompanion").setup(opts)
+    end,
     opts = {
         display = {
-            chat = {
-                intro_message = "Sup bruv",
-                show_header_separator = false, -- Show header separators in the chat buffer? Set this to false if you're using an external markdown formatting plugin
-                separator = "─", -- The separator between the different messages in the chat buffer
-                show_context = true, -- Show context (from slash commands and variables) in the chat buffer?
-                show_settings = false, -- Show LLM settings at the top of the chat buffer?
-                show_token_count = true, -- Show the token count for each response?
-                start_in_insert_mode = false, -- Open the chat buffer in insert mode?
-            },
+            chat = { intro_message = "Sup bruv" },
         },
         adapters = {
             http = {
-                Venice = function()
-                    local env_loader = require('env').load_env()
-                    if env_loader.validate({ "VENICE_API_KEY" }) then
-                        local adapter = require("codecompanion.adapters").extend("openai_compatible", {
-                            name = "venice",
-                            formatted_name = "Venice",
-                            roles = {
-                                llm = "assistant",
-                                user = "user",
+                venice = function()
+                    return require("codecompanion.adapters").extend("openai_compatible", {
+                        name = "venice",
+                        formatted_name = "Venice",
+                        opts = { vision = false },
+                        env = {
+                            url = "https://api.venice.ai/api",
+                            api_key = "VENICE_API_KEY",
+                        },
+                        schema = {
+                            model = { default = "deepseek-v4-1-flash-1017-ultrafast" },
+                            temperature = {
+                                order = 2, mapping = "parameters", type = "number", optional = true,
+                                default = 0.2, validate = between(0, 2),
                             },
-                            opts = {
-                                stream = true,
+                            max_completion_tokens = {
+                                order = 3, mapping = "parameters", type = "integer", optional = true,
+                                validate = function(n) return n > 0, "Must be greater than 0" end,
                             },
-                            features = {
-                                text = true,
-                                tokens = true,
-                                vision = false,
+                            presence_penalty = {
+                                order = 4, mapping = "parameters", type = "number", optional = true,
+                                default = 0, validate = between(-2, 2),
                             },
-                            env = {
-                                url = "https://api.venice.ai/api",
-                                chat_url = "/v1/chat/completions",
-                                api_key = env_loader.env.VENICE_API_KEY,
+                            top_p = {
+                                order = 5, mapping = "parameters", type = "number", optional = true,
+                                default = 0.9, validate = between(0, 1),
                             },
-                            schema = {
-                                model = {
-                                    default = "z-ai-glm-5-3-flash",
-                                },
-                                temperature = {
-                                    order = 2,
-                                    mapping = "parameters",
-                                    type = "number",
-                                    optional = true,
-                                    default = 0.2,
-                                    desc =
-                                    "What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or top_p but not both.",
-                                    validate = function(n)
-                                        return n >= 0 and n <= 2, "Must be between 0 and 2"
-                                    end,
-                                },
-                                max_completion_tokens = {
-                                    order = 3,
-                                    mapping = "parameters",
-                                    type = "integer",
-                                    optional = true,
-                                    default = nil,
-                                    desc =
-                                    "An upper bound for the number of tokens that can be generated for a completion.",
-                                    validate = function(n)
-                                        return n > 0, "Must be greater than 0"
-                                    end,
-                                },
-                                presence_penalty = {
-                                    order = 4,
-                                    mapping = "parameters",
-                                    type = "number",
-                                    optional = true,
-                                    default = 0,
-                                    desc =
-                                    "Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model's likelihood to talk about new topics.",
-                                    validate = function(n)
-                                        return n >= -2 and n <= 2, "Must be between -2 and 2"
-                                    end,
-                                },
-                                top_p = {
-                                    order = 5,
-                                    mapping = "parameters",
-                                    type = "number",
-                                    optional = true,
-                                    default = 0.9,
-                                    desc =
-                                    "A higher value (e.g., 0.95) will lead to more diverse text, while a lower value (e.g., 0.5) will generate more focused and conservative text. (Default: 0.9)",
-                                    validate = function(n)
-                                        return n >= 0 and n <= 1, "Must be between 0 and 1"
-                                    end,
-                                },
-                                stop = {
-                                    order = 6,
-                                    mapping = "parameters",
-                                    type = "string",
-                                    optional = true,
-                                    default = nil,
-                                    desc =
-                                    "Sets the stop sequences to use. When this pattern is encountered the LLM will stop generating text and return. Multiple stop patterns may be set by specifying multiple separate stop parameters in a modelfile.",
-                                    validate = function(s)
-                                        return s:len() > 0, "Cannot be an empty string"
-                                    end,
-                                },
-                                frequency_penalty = {
-                                    order = 8,
-                                    mapping = "parameters",
-                                    type = "number",
-                                    optional = true,
-                                    default = 0,
-                                    desc =
-                                    "Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim.",
-                                    validate = function(n)
-                                        return n >= -2 and n <= 2, "Must be between -2 and 2"
-                                    end,
-                                },
-                                venice_parameters = {
-                                    order = 9,
-                                    mapping = "parameters",
-                                    type = "object",
-                                    optional = true,
-                                    default = {
-                                        disable_thinking = true,
-                                        enable_web_search = 'off',
-                                    },
-                                    desc =
-                                    "Options to enable web search and disable think",
-                                },
-                                logit_bias = {
-                                    order = 10,
-                                    mapping = "parameters",
-                                    type = "map",
-                                    optional = true,
-                                    default = nil,
-                                    desc =
-                                    "Modify the likelihood of specified tokens appearing in the completion. Maps tokens (specified by their token ID) to an associated bias value from -100 to 100. Use https://platform.openai.com/tokenizer to find token IDs.",
-                                    subtype_key = {
-                                        type = "integer",
-                                    },
-                                    subtype = {
-                                        type = "integer",
-                                        validate = function(n)
-                                            return n >= -100 and n <= 100, "Must be between -100 and 100"
-                                        end,
-                                    },
-                                },
+                            stop = {
+                                order = 6, mapping = "parameters", type = "string", optional = true,
+                                validate = function(s) return #s > 0, "Cannot be an empty string" end,
                             },
-                        })
-                        -- ✅ Store reference globally
-                        _G.codecompanion_adapters.venice = adapter
-
-                        return adapter
-                    else
-                        vim.notify("Plugin setup failed: Missing API key for venice", vim.log.levels.ERROR)
-                    end
-                end,
-                kilo_code = function()
-                    local env_loader = require('env').load_env()
-                    if env_loader.validate({ "VENICE_API_KEY" }) then
-                        return require("codecompanion.adapters").extend("openai_compatible", {
-                            env = {
-                                url = "https://api.kilo.ai/api/gateway",
-                                api_key = env_loader.env.KILO_API_KEY,
-                                chat_url = "/completions",
+                            frequency_penalty = {
+                                order = 8, mapping = "parameters", type = "number", optional = true,
+                                default = 0, validate = between(-2, 2),
                             },
-                            schema = {
-                                model = {
-                                    default = "openai/gpt-5.4",
-                                },
+                            logit_bias = {
+                                order = 10,
+                                mapping = "parameters",
+                                type = "map",
+                                optional = true,
+                                subtype_key = { type = "integer" },
+                                subtype = { type = "integer", validate = between(-100, 100) },
                             },
-                        })
-                    else
-                        vim.notify("Plugin setup failed: Missing API key for kilo", vim.log.levels.ERROR)
-                    end
+                        },
+                        handlers = {
+                            -- Read the toggles for each request, including in already-open chats.
+                            set_body = function()
+                                return { venice_parameters = vim.deepcopy(venice_parameters) }
+                            end,
+                        },
+                    })
                 end,
             },
         },
-        strategies = {
-            agent = { adapter = "Venice" },
-            chat = { adapter = "Venice" },
-            inline = { adapter = "Venice" },
+        interactions = {
+            chat = { adapter = "venice" },
+            inline = { adapter = "venice" },
         },
     },
 }

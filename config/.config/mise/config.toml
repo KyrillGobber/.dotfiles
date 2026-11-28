@@ -27,6 +27,10 @@ prettier = "latest"
 stylua = "latest"
 gofumpt = "latest"
 google-java-format = "latest"
+"npm:vscode-langservers-extracted" = "latest"
+acli = "latest"
+gh = "latest"
+glab = "latest"
 
 [settings]
 minimum_release_age = "24h"

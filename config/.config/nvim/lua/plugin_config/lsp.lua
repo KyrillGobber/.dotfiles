@@ -33,6 +33,7 @@ return {
 
             vim.lsp.enable({
                 "tsc",
+                "eslint",
                 "angularls",
                 "tailwindcss",
                 "gopls",

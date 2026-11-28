@@ -14,8 +14,8 @@ vim.keymap.set("n", "N", "Nzzzv")
 vim.keymap.set("x", "<leader>p", [["_dP]])
 
 -- quickfix navigation
-vim.keymap.set("n", "<C-k>", "<cmd>cnext<CR>zz")
-vim.keymap.set("n", "<C-j>", "<cmd>cprev<CR>zz")
+--vim.keymap.set("n", "<C-k>", "<cmd>cnext<CR>zz")
+--vim.keymap.set("n", "<C-j>", "<cmd>cprev<CR>zz")
 vim.keymap.set("n", "<leader>k", "<cmd>lnext<CR>zz")
 vim.keymap.set("n", "<leader>j", "<cmd>lprev<CR>zz")
 
@@ -32,7 +32,7 @@ vim.api.nvim_set_keymap('n', '<C-P>', ':bNext<cr>', {noremap = true, silent = tr
 vim.keymap.set('n', '<F4>', ':bd<cr>')
 --vim.keymap.set('n', '<leader>cl', ':set conceallevel=0<cr>')
 
-vim.keymap.set('n', '<leader>P', ':Prettier<cr>')
+--vim.keymap.set('n', '<leader>P', ':Prettier<cr>')
 
 function Cycle_colorschemes()
     local colorschemes = {

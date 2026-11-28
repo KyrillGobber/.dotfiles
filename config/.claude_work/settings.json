@@ -131,7 +131,8 @@
   },
   "enabledPlugins": {
     "caveman@caveman": true,
-    "caveman@anthropic-plugin-directory": true
+    "caveman@anthropic-plugin-directory": true,
+    "typescript-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -143,6 +144,7 @@
   },
   "language": "english",
   "feedbackDrafts": "notify",
+  "spinnerTipsEnabled": false,
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
