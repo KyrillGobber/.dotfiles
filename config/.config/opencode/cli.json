@@ -106,5 +106,8 @@
   "animations": true,
   "tabs": {
     "layout": "horizontal"
+  },
+  "attention": {
+    "notifications": false
   }
 }
