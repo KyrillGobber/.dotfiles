@@ -32,7 +32,11 @@ State unreviewed scope and checks actually run.
 
 ## Fix / re-review
 
-- Opus: Fix only [confirmed important finding/evidence] in [owned files]; preserve [contracts].
-  Expected: [criteria]. Add warranted regression check; report fix/checks.
+- Opus: Check [finding/failure case] against [callers/contracts] and [agreed criteria]
+  before editing [owned files]. Fix it only if the change causes a relevant, important
+  defect; report the fix and any warranted regression check. If it does not qualify,
+  explain why and skip it. If unsure, leave it untouched and send the coordinator
+  your evidence and the question that needs the user's decision.
+- Coordinator: Ask the user Opus's unresolved question before authorizing that fix.
 - Sol: Recheck [finding] after [fix/files/check], read-only. Confirm resolution
   and any newly introduced defect; avoid unrelated repeat review.

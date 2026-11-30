@@ -60,12 +60,18 @@ Report problems; do not repair global configuration without permission.
 
 ## 4. Fix, verify, report
 
-- Validate each finding against the code and agreed behavior. Send only confirmed
-  important defects to the same Opus agent: e.g. a broken acceptance criterion,
-  user-visible regression, authorization flaw, data loss, or required check broken
-  by the change. Give Opus the failure case and expected behavior. Add a regression
-  test when warranted. Leave lower-impact findings untouched and report them.
-  If fixing a finding requires a new product decision, surface it instead of guessing.
+- The coordinator checks each finding against the code and agreed behavior. Send
+  candidate fixes to the same Opus agent with Sol's evidence and the expected behavior.
+  Before editing, Opus independently checks whether this change causes the failure
+  in a supported use case and whether its impact warrants a fix.
+- Fix confirmed important defects (e.g. a broken acceptance criterion, user-visible
+  regression, authorization flaw, or data loss). Add a regression test when warranted.
+  If a finding is irrelevant, unsupported, or low-impact, leave it untouched and
+  tell the coordinator why.
+- If Opus is unsure whether a finding applies, warrants a fix, or requires a change
+  in intended behavior, leave it untouched. Send the coordinator the evidence and
+  the specific question. The coordinator asks the user and waits for their answer
+  before authorizing edits for that finding. Independent confirmed fixes can proceed.
 - Sol rechecks substantial fixes; inspect small fixes and run
   focused regression checks.
 - Run required integrated tests/typecheck/build; isolate or roll back DB checks.
