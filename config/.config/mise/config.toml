@@ -31,6 +31,8 @@ google-java-format = "latest"
 acli = "latest"
 gh = "latest"
 glab = "latest"
+tree-sitter = "latest"
+"cargo:mergiraf" = "latest"
 
 [settings]
 minimum_release_age = "24h"

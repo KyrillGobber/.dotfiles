@@ -153,6 +153,9 @@
   },
   "advisorModel": "opus",
   "promptSuggestionEnabled": false,
+  "claudeMdExcludes": [
+    "/Users/ky/.claude/CLAUDE.md"
+  ],
   "theme": "dark",
   "editorMode": "vim",
   "idleCompaction": true,

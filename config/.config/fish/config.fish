@@ -23,8 +23,8 @@ if status is-interactive
     alias sleepoff='systemd-inhibit --what=handle-lid-switch --why="just blank the screen" sleep infinity &'
 
     abbr --add sb supabase
-    abbr --add cc claude
     abbr --add oc opencode
+    abbr --add cc claude
 
     bind \cf 'source ~/.dotfiles/config/.local/bin/tmux-sessionizer'
     fzf --fish | source
