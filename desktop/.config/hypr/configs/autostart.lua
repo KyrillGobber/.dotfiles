@@ -15,7 +15,8 @@
 
 hl.on("hyprland.start", function ()
   hl.exec_cmd("/usr/bin/hyprpaper")
-  hl.exec_cmd("/usr/bin/waybar")
+  --hl.exec_cmd("/usr/bin/waybar")
+  hl.exec_cmd("~/.config/dbar/dbar-hypr")
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   hl.exec_cmd("swaync")
   hl.exec_cmd("hypridle")
